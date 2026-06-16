@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mech Student Suffering Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0e17;color:#fffffe;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem}
+.container{width:100%;max-width:620px}
+.header{text-align:center;margin-bottom:2rem;padding-top:1rem}
+.gear-icon{font-size:2.5rem;margin-bottom:.75rem;display:block}
+h1{font-size:1.6rem;font-weight:700;color:#fffffe;letter-spacing:-.01em;margin-bottom:.4rem}
+.subtitle{font-size:.9rem;color:#a7a9be;line-height:1.5}
+.progress-wrap{margin-bottom:1.5rem}
+.progress-info{display:flex;justify-content:space-between;font-size:12px;color:#a7a9be;margin-bottom:.4rem}
+.progress-bg{background:#1a1a2e;border-radius:99px;height:6px;overflow:hidden}
+.progress-fill{height:6px;border-radius:99px;background:linear-gradient(90deg,#6c63ff,#a78bfa);transition:width .45s cubic-bezier(.4,0,.2,1)}
+.q-card{background:#1a1a2e;border:1px solid #2d2b55;border-radius:16px;padding:1.75rem 1.5rem 1.5rem;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.q-tag{display:inline-flex;align-items:center;gap:6px;background:#2d2b55;color:#a78bfa;font-size:11px;font-weight:600;letter-spacing:.06em;padding:3px 10px;border-radius:99px;margin-bottom:.85rem;text-transform:uppercase}
+.q-text{font-size:1rem;font-weight:600;color:#fffffe;line-height:1.6;margin-bottom:1.25rem}
+.opt-btn{display:flex;align-items:flex-start;gap:12px;width:100%;background:#0f0e17;border:1px solid #2d2b55;border-radius:10px;padding:.8rem 1rem;margin-bottom:.5rem;cursor:pointer;text-align:left;transition:all .15s ease;font-size:.875rem;color:#a7a9be;line-height:1.5;font-family:inherit}
+.opt-btn:hover{background:#2d2b55;border-color:#6c63ff;color:#fffffe}
+.opt-btn.selected{background:#1e1b4b;border-color:#6c63ff;color:#fffffe}
+.opt-btn.selected .lbl{background:#6c63ff;color:#fff}
+.q-card.locked .opt-btn{pointer-events:none}
+.q-card.locked .opt-btn:not(.selected){opacity:.35}
+.lbl{min-width:24px;height:24px;border-radius:6px;background:#2d2b55;color:#a78bfa;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:background .15s}
+.advance-hint{font-size:11px;color:#555;text-align:center;margin-top:.6rem;letter-spacing:.02em;min-height:14px}
+.result-card{background:#1a1a2e;border:1px solid #2d2b55;border-radius:16px;padding:2rem 1.5rem;text-align:center;animation:slideIn .4s ease}
+.score-ring{width:120px;height:120px;margin:0 auto 1.25rem;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.score-num{font-size:30px;font-weight:700;color:#fffffe}
+.score-denom{font-size:13px;color:#a7a9be}
+.result-title{font-size:1.4rem;font-weight:700;color:#fffffe;margin-bottom:.5rem}
+.result-badge{display:inline-block;padding:5px 16px;border-radius:99px;font-size:12px;font-weight:600;margin-bottom:1.25rem;letter-spacing:.03em}
+.result-comment{font-size:.9rem;color:#a7a9be;line-height:1.7;margin-bottom:1.5rem;text-align:left;background:#0f0e17;border-radius:10px;padding:1.1rem 1.25rem;border-left:3px solid #6c63ff}
+.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.5rem}
+.bk-cell{background:#0f0e17;border-radius:10px;padding:.7rem .75rem;text-align:center;border:1px solid #2d2b55}
+.bk-val{font-size:1.4rem;font-weight:700}
+.bk-lbl{font-size:11px;color:#a7a9be;margin-top:3px}
+.share-section{margin-bottom:1rem}
+.share-label{font-size:12px;color:#a7a9be;margin-bottom:.6rem}
+.share-row{display:flex;gap:8px}
+.share-url{flex:1;background:#0f0e17;border:1px solid #2d2b55;border-radius:8px;padding:.6rem .8rem;font-size:12px;color:#a7a9be;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copy-btn{padding:.6rem 1rem;border-radius:8px;border:1px solid #6c63ff;background:#1e1b4b;color:#a78bfa;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:background .15s}
+.copy-btn:hover{background:#2d2b55}
+.restart-btn{width:100%;padding:.8rem;border-radius:10px;border:1px solid #2d2b55;background:#0f0e17;color:#a78bfa;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .15s;font-family:inherit}
+.restart-btn:hover{background:#2d2b55}
+.disclaimer{text-align:center;font-size:11px;color:#555;margin-top:1.5rem;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <span class="gear-icon">⚙️</span>
+    <h1>The Mech Student Suffering Quiz</h1>
+    <p class="subtitle">15 questions to diagnose exactly how much the department<br>has broken your spirit. Results may cause further suffering.</p>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-info"><span id="q-label">Question 1 of 15</span><span id="pct-label">0%</span></div>
+    <div class="progress-bg"><div class="progress-fill" id="pbar" style="width:0%"></div></div>
+  </div>
+  <div id="q-container"></div>
+  <p class="disclaimer">No engineers were healed in the making of this quiz.<br>Side effects include existential dread and ANSYS flashbacks.</p>
+</div>
+<script>
+const qs=[
+{t:'When a new assignment or quiz is announced, your immediate reaction is:',o:['Cool, I\'ll start early','Mild anxiety, but you open the file','Deep sigh + instant procrastination for 5 days','Full mental shutdown while staring at the ceiling calculating how many all-nighters it\'ll take']},
+{t:'Your friends from other branches invite you out. You usually:',o:['Go happily and enjoy','Go but keep checking phone for pending work','Make excuses because "I have submissions" has become your personality','Say yes then ghost them while lying in bed regretting your life choices']},
+{t:'Your 8 AM lecture alarm rings. Your first thought is:',o:['Time to crush this day!','Five more minutes won\'t hurt','Why does life hate me specifically? (while hitting snooze for the 7th time)','Class is optional if I just download the notes and cry later, right?']},
+{t:'Someone casually says "Thermodynamics isn\'t that bad." You:',o:['Agree politely like a normal human','Force a weak laugh','Give them the thousand-yard stare of a man who\'s seen entropy destroy souls','Launch into a rant about how the 2nd law ruined your GPA and social life']},
+{t:'Group project meetings have turned you into:',o:['A cooperative team player','Someone who quietly does extra work','The stressed-out leader who sends 47 reminders while dying inside','A passive-aggressive lone wolf who does everything at 4 AM while hating humanity']},
+{t:'All-nighters this semester so far:',o:['Zero. I have boundaries','A respectable 2–3','Enough to qualify for frequent buyer discount at the coffee shop','My sleep schedule is now a myth, like perfect manufacturing tolerances']},
+{t:'How has the pressure affected your eating habits?',o:['Normal, healthy meals','Skipping breakfast sometimes','Surviving on instant noodles and energy drinks','Either forgetting to eat for 12 hours or binge eating at 3 AM while crying over heat transfer']},
+{t:'Workshop instructor says "This job is very easy, just follow the drawing." Your reaction:',o:['Optimistic excitement','Mild suspicion','Immediate existential dread','Quietly accepting that I\'ll break 3 tools and still get scolded for creativity']},
+{t:'When non-Mech people complain about their "tough" courses:',o:['Listen empathetically','Feel low-key superior but stay quiet','Silently judge while your eye twitches','Launch into a sarcastic monologue about how they don\'t know real pain']},
+{t:'You see "Solve using FEM" or "Use ANSYS" on an assignment. You:',o:['Get pumped up','Feel a twitch in your eye','Whisper "Not again you absolute menace" to the screen','Start meshing random shapes while questioning why you didn\'t choose CSE']},
+{t:'How has your humor / sarcasm changed due to Mech life?',o:['Still positive and light-hearted','Slightly more sarcastic','Dark humor is now my main personality trait','Everything is sarcasm — I communicate exclusively in deadpan Mech memes and sighs']},
+{t:'At the end of a long week of classes, labs, and submissions, your typical behavior is:',o:['Relax and recharge','Watch one show then feel guilty','Lie in bed scrolling engineering memes while questioning every choice','Become a hollow shell that just stares at the wall replaying all the concepts I still don\'t understand']},
+{t:'Status of your group project:',o:['Beautiful teamwork and equal contribution','70% on two people, rest sending "k" in the group chat','You\'re the unpaid project manager, therapist, and PowerPoint slave','Solo mission at 3 AM while the group is busy "brainstorming" memes']},
+{t:'A non-Mech friend says "Mech is just drawing and engines bro." You:',o:['Calmly educate them','Smile while dying inside','Start explaining why Strength of Materials is actual dark magic','Resist the urge to introduce their face to a 10 kg hammer']},
+{t:'Professor drops the classic "This is very important for your future/placements" line. You:',o:['Take detailed notes','Pretend to listen while zoning out','Silently laugh because placements feel like a mythical creature','Full maniac laughter because hope left your body months ago']}
+];
+
+const RESULTS=[
+{min:0,max:12,title:'The Untouched Fresher 🌱',badge:'Suspiciously Fine',badgeBg:'#052e16',badgeText:'#86efac',comments:[
+'You answered mostly A and B. Either you just joined this department and the trauma hasn\'t arrived yet, or you are the rarest creature in engineering — someone who is genuinely okay. Screenshot this result and check back in second year when your drill bit snaps for the fourth time. The department has only just started warming up.',
+'Suspiciously calm. You still think "8 AM lecture" and "fun" can exist in the same sentence. You still believe a deadline is a suggestion rather than a countdown to doom. We salute your innocence the way you salute a soldier who doesn\'t yet know there\'s a war on. Carry on, little fresher.',
+'Either you\'re a topper in disguise or you genuinely haven\'t opened ANSYS yet. Both are valid. Both will not last. Enjoy your weekends while they still exist as a concept rather than a myth older students whisper about.',
+'Orientation week energy still fully intact. You don\'t yet know what a viva can do to a grown adult\'s nervous system. You attend classes because you want to, not because attendance is the only thing keeping your CGPA alive. This will not last, but it is beautiful while it does.',
+'You still call your professors "sir" with genuine respect instead of the resigned mumble of someone who has seen things. Stay this way as long as possible. Tell your friends in third year you said hi.'
+]},
+{min:13,max:25,title:'Still Has Hope 🙂',badge:'Barely Holding It Together',badgeBg:'#14532d',badgeText:'#86efac',comments:[
+'You\'re in that sweet spot where things are tough but you haven\'t fully broken yet. You still go out sometimes. You still eat actual meals. You still believe the professor when they say "this derivation is easy." That\'s genuinely touching. Hold on to it — the department is actively trying to take it from you.',
+'Mild damage detected, mostly cosmetic. You\'ve started flinching slightly at the word "submission" but you can still laugh at memes about it instead of just nodding silently. Your optimism levels are still in the green zone. Don\'t worry, semester finals exist specifically to fix that.',
+'You complain about workload the normal amount — enough to bond with classmates, not so much that people start quietly checking on you. This is the engineering equivalent of "doing great, thanks for asking." Treasure this stage. It is shorter than it feels.',
+'You\'ve heard the senior horror stories about the machine shop and filed them under "won\'t happen to me." It will happen to you. Possibly involving a drill press. But for now you remain blissfully theoretical about your own future suffering.',
+'Your group projects still mostly work the way they\'re supposed to — people show up, things get divided fairly, deadlines get hit with hours to spare instead of minutes. This is rare air in this department. Breathe it in.'
+]},
+{min:26,max:38,title:'The Cracking One 😬',badge:'Pain Is Showing',badgeBg:'#78350f',badgeText:'#fde68a',comments:[
+'Ah. The cracks are showing. You still function, but the way a machine does when it\'s slightly out of alignment — technically running, making increasingly concerning noises. You\'ve started using "I have submissions" as a personality trait. The lathe did this. ANSYS did this. You did not sign up for this.',
+'You\'ve graduated from "stressed" to "stressed with a thousand-yard stare." Your friends from other departments have noticed you flinch at the word "viva." You laugh, but it\'s the kind of laugh that\'s really just air leaving your body in protest. Workshop attendance has started feeling like a personal vendetta.',
+'Somewhere between "I\'ve got this" and "I do not got this" you settled into a permanent state of mild dread with occasional bursts of caffeine-fuelled productivity. Your group chat has started using more exclamation marks than the situation requires. This is fine. This is probably fine.',
+'You\'ve started doing that thing where you laugh a little too hard at mildly funny memes because the laughter has nowhere else to go. Workshop jokes that weren\'t funny before are now hilarious. This is not character growth. This is cortisol.',
+'Somewhere along the way "I\'m fine" became your default answer regardless of the actual state of your fine-ness. Statistically this is concerning. Anecdotally, so is everyone else\'s, so at least you\'re keeping pace with the batch.'
+]},
+{min:39,max:51,title:'The Chronically Stressed Engineer 😮‍💨',badge:'Pain Is the Personality',badgeBg:'#431407',badgeText:'#fdba74',comments:[
+'This is peak Mech student energy and it is not pretty. Your resting face IS existential dread, your group chat is a graveyard of unread messages, and your diet is 65% chai, 25% stress biscuits, and 10% whatever was left in the mess after 9 PM. The department has won this round.',
+'You are the one sending 47 reminders in the project group while three members react with a single thumbs-up emoji and go silent. Dark humor stopped being a coping tool two semesters ago — it has fully replaced your personality. You greet "how are you" with the second law of thermodynamics and nobody finds this strange anymore, least of all you.',
+'You have officially become the friend who cancels plans because of "submissions" even when there are technically no submissions due, purely out of muscle memory. Your sleep schedule resembles a stress-strain curve right before fracture. You wear this like a badge. It is, weirdly, kind of impressive.',
+'You\'ve started measuring your week in submissions rather than days. "See you Submission-day" has slipped into your vocabulary without anyone correcting you, because everyone else talks like this too now.',
+'Your search history alone could get you arrested for crimes against sanity: "how to finish 40 page report in 6 hours," "is sleep deprivation permanent," "ansys mesh keeps failing why god why."'
+]},
+{min:52,max:64,title:'The Battle-Hardened Veteran 🪖',badge:'Running on Stubbornness',badgeBg:'#7c2d12',badgeText:'#fb923c',comments:[
+'You have survived enough semesters that suffering is no longer painful — it is simply Tuesday. You look at first years with a mix of pity and envy. The workshop doesn\'t scare you anymore, not because you got better but because you ran out of fear. You give juniors advice that is really just a summary of every mistake you made.',
+'At this stage you don\'t complain about deadlines anymore, you just calmly accept them the way you\'d accept weather. You\'ve developed an almost spiritual calm about all-nighters — not peace exactly, more like the stillness of someone who has simply stopped expecting better. You have earned every grey hair. You didn\'t ask for them, but here they are.',
+'You now measure time in submissions rather than weeks. Your friends outside Mech have stopped trying to understand your schedule and just accept that you might respond to a text in four hours or four days, no in between. You have become unshakeable, mostly because you have nothing left to shake.',
+'Deadlines used to give you panic attacks. Now they just give you a faint, weary nod, like greeting an old enemy you\'ve made peace with purely out of exhaustion, not forgiveness.',
+'You\'ve stopped being surprised when professors casually drop "just a small 50-page report due Monday" on a Friday evening. Surprise requires hope. You ran out of that a few semesters ago, and honestly, life\'s easier without it.'
+]},
+{min:65,max:77,title:'The Hollow but Functional 💀',badge:'Beyond Saving',badgeBg:'#4a044e',badgeText:'#f0abfc',comments:[
+'You are technically alive and enrolled, which is impressive given the circumstances. You function the way a car runs on zip ties and willpower — getting from A to B, but nobody is comfortable watching it happen. Sleep is a memory from first year. Your group project is entirely your work and everyone involved has quietly agreed not to feel bad about it.',
+'Placements feel like a distant fantasy you scroll past at 4 AM while staring at a half-finished CAD model that refuses to mate two surfaces correctly. You\'ve stopped explaining your stress to people who aren\'t in the department because the explanation itself is too exhausting. You just nod when people say "almost there."',
+'You\'ve achieved a strange equilibrium where you\'re too tired to panic and too far in to quit. Onlookers describe you as "fine" the way you\'d describe a bridge that hasn\'t collapsed yet as "structurally sound." Keep going. There is, allegedly, a finish line.',
+'You attend classes the way ghosts haunt houses — present, technically, but nobody including you is sure why or how. Your notes have devolved into doodles of gears and the occasional cry for help in the margins.',
+'You\'ve achieved a kind of monk-like detachment from outcomes. Pass, fail, mediocre — you\'ve made peace with all timelines because making peace requires less energy than caring would.'
+]},
+{min:78,max:89,title:'Total Structural Failure 🔩',badge:'Send Help',badgeBg:'#500724',badgeText:'#f9a8d4',comments:[
+'FAULT CODE: MECH-404. Soul not found. Sleep module offline indefinitely. Social protocol threw a rod months ago and was never replaced. You no longer respond to "how are you" — you simply forward the entropy equation and walk away. ANSYS tried to mesh your life, ran out of memory, and gave up.',
+'You have transcended ordinary suffering and entered a state best described as "professionally unbothered by chaos." Deadlines no longer cause panic because panic requires energy you stopped producing semesters ago. Your humor is 100% deadpan, your meals are 100% chai, and your group project is 100% you, alone, at 4 AM, talking to a 3D model like it owes you an apology.',
+'At this score, the department doesn\'t need to test you anymore — you ARE the test. Future students will be shown your transcript as a cautionary tale, possibly framed, possibly with a small plaque reading "never again."',
+'Multiple systems have failed simultaneously and nobody, including you, called for backup. Your group project is solo. Your meals are vending machine snacks. Your sleep schedule has been declared a missing person.',
+'If someone ran a Failure Mode and Effects Analysis on your semester, every single row would say "catastrophic," and the recommended corrective action would just be "evacuate."'
+]},
+{min:90,max:100,title:'The One They Warn Freshers About 🏆',badge:'Departmental Folklore',badgeBg:'#1e1b4b',badgeText:'#fde047',comments:[
+'Seniors mention your name to freshers as a warning, the way old sailors warn about storms. "There was a batch," they say, voice lowering, "and there was One." That one is you. Wear it with whatever\'s left of your pride.',
+'You have reached the score where statistics stop being useful and folklore takes over. Nobody quite believes a person can function at this level of suffering, and yet here you are, attending 9 AM labs like it\'s nothing. It is, in fact, everything. You\'re just too far gone to notice.',
+'The department doesn\'t hand out medals, but if it did, yours would be made of stripped screws and unfinished CAD files. You didn\'t survive this semester so much as outlast it, the way a building outlasts a hurricane — standing, technically, but missing several walls.',
+'Somewhere in the department handbook there should be a footnote with your name on it, right under the line that says "results may vary, but rarely this badly." Please drink some water. Please eat something that is not instant noodles. Please, for the love of entropy, sleep.',
+'You are no longer a student experiencing suffering. You ARE the suffering, given legs and a half-finished lab report. Freshers will be shown your quiz score in years to come as a unit of measurement, the way physicists use a Newton or a Joule. From now on, maximum academic despair will simply be called "one of you."'
+]}
+];
+
+let cur=0,answers=[],sel=null,advancing=false;
+const labels=['A','B','C','D'];
+const wrap=document.getElementById('q-container');
+const pbar=document.getElementById('pbar');
+const qlbl=document.getElementById('q-label');
+const pctlbl=document.getElementById('pct-label');
+const ADVANCE_DELAY=420;
+
+function render(){
+  if(cur>=qs.length){showResult();return;}
+  const pct=Math.round((cur/qs.length)*100);
+  pbar.style.width=pct+'%';
+  qlbl.textContent='Question '+(cur+1)+' of '+qs.length;
+  pctlbl.textContent=pct+'%';
+  sel=null;
+  advancing=false;
+  const q=qs[cur];
+  wrap.innerHTML='';
+  const card=document.createElement('div');
+  card.className='q-card';
+  card.innerHTML=`<div class="q-tag">Question ${cur+1}</div><div class="q-text">${q.t}</div>`+
+    q.o.map((o,i)=>`<button class="opt-btn" data-i="${i}"><span class="lbl">${labels[i]}</span><span>${o}</span></button>`).join('')+
+    `<div class="advance-hint" id="advhint"></div>`;
+  wrap.appendChild(card);
+  card.querySelectorAll('.opt-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(advancing)return;
+      advancing=true;
+      sel=parseInt(btn.dataset.i);
+      card.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      card.classList.add('locked');
+      document.getElementById('advhint').textContent=cur===qs.length-1?'Calculating your result…':'Next question…';
+      setTimeout(()=>{
+        answers.push(sel+1);
+        cur++;
+        render();
+      },ADVANCE_DELAY);
+    });
+  });
+}
+
+function showResult(){
+  pbar.style.width='100%';
+  qlbl.textContent='Complete!';
+  pctlbl.textContent='100%';
+  const raw=answers.reduce((a,b)=>a+b,0);
+  const rawMax=qs.length*4;
+  const rawMin=qs.length*1;
+  const score=Math.round((raw-rawMin)/(rawMax-rawMin)*100);
+  const r=RESULTS.find(x=>score>=x.min&&score<=x.max)||RESULTS[RESULTS.length-1];
+  const comment=r.comments[Math.floor(Math.random()*r.comments.length)];
+  const aCnt=answers.filter(x=>x===1).length;
+  const bCnt=answers.filter(x=>x===2).length;
+  const cCnt=answers.filter(x=>x===3).length;
+  const dCnt=answers.filter(x=>x===4).length;
+  const filled=Math.round(2*Math.PI*50*score/100);
+  wrap.innerHTML='';
+  const card=document.createElement('div');
+  card.className='result-card';
+  card.innerHTML=`
+    <div class="score-ring">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#2d2b55" stroke-width="9"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="url(#grad)" stroke-width="9" stroke-linecap="round"
+          stroke-dasharray="${filled} 999"/>
+        <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#6c63ff"/><stop offset="100%" stop-color="#a78bfa"/>
+        </linearGradient></defs>
+      </svg>
+      <div class="score-center"><div class="score-num">${score}</div><div class="score-denom">/ 100</div></div>
+    </div>
+    <div class="result-title">${r.title}</div>
+    <div class="result-badge" style="background:${r.badgeBg};color:${r.badgeText}">${r.badge}</div>
+    <div class="result-comment">${comment}</div>
+    <div class="breakdown">
+      <div class="bk-cell"><div class="bk-val" style="color:#86efac">${aCnt}</div><div class="bk-lbl">A answers — coping fine</div></div>
+      <div class="bk-cell"><div class="bk-val" style="color:#fde68a">${bCnt}</div><div class="bk-lbl">B answers — mild damage</div></div>
+      <div class="bk-cell"><div class="bk-val" style="color:#fdba74">${cCnt}</div><div class="bk-lbl">C answers — deep in it</div></div>
+      <div class="bk-cell"><div class="bk-val" style="color:#f0abfc">${dCnt}</div><div class="bk-lbl">D answers — send help</div></div>
+    </div>
+    <div class="share-section">
+      <div class="share-label">Share this quiz with fellow victims:</div>
+      <div class="share-row">
+        <div class="share-url" id="shareurl">${window.location.href}</div>
+        <button class="copy-btn" id="copybtn">Copy Link</button>
+      </div>
+    </div>
+    <button class="restart-btn" id="rstbtn">Retake the Quiz</button>
+  `;
+  wrap.appendChild(card);
+  document.getElementById('rstbtn').addEventListener('click',()=>{cur=0;answers=[];render();});
+  document.getElementById('copybtn').addEventListener('click',()=>{
+    navigator.clipboard.writeText(window.location.href).then(()=>{
+      const btn=document.getElementById('copybtn');
+      btn.textContent='Copied!';
+      setTimeout(()=>btn.textContent='Copy Link',2000);
+    });
+  });
+}
+
+render();
+</script>
+</body>
+</html>
